@@ -20,7 +20,7 @@ py -3.12 -m pip install -r requirements.txt
 py -3.12 run_project.py
 ```
 
-The script prints progress. Wait for `Finished`. No OpenAI account, API key, subscription, GPU, Anaconda or Spyder is needed. CLIP runs locally on the CPU. The full run can take several minutes or longer on a slower computer.
+The script prints progress. Wait for `Finished`. No OpenAI account, API key, subscription, GPU. CLIP runs locally on the CPU. The full run can take several minutes or longer on a slower computer.
 
 Every run clears `results` and recreates its contents. Keep anything you want to preserve outside that folder.
 
