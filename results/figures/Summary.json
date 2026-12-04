@@ -1,0 +1,9 @@
+{
+  "photos": 1827,
+  "properties": 150,
+  "correct": 1646,
+  "accuracy": 0.9009304871373837,
+  "macro_f1": 0.8915825847767772,
+  "evaluation": "All 1,827 photos from 150 homes; reference labels assigned with ChatGPT, not independent expert ground truth",
+  "method": "Argmax of the nine fixed CLIP room prompts, collapsed to four reviewed classes"
+}

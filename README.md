@@ -1,137 +1,107 @@
 # Rental Price Prediction
 
-Colin Braswell
+Colin Braswell  
 MANE 4961 Engineering With Machine Learning
 
-This project predicts monthly rent for homes around the Capital Region of New York. It combines listing details, local housing market data and CLIP photo features using eight kernel ridge regression models. Their predictions are averaged.
+Predict monthly asking rent for single family homes around the Capital Region of New York using listing details, ZIP level housing statistics and interior photos. A pretrained CLIP network converts the photos to numbers. Eight kernel ridge models predict rent, and their estimates are averaged.
 
-## Run from Command Prompt
+## Run from Windows Command Prompt
 
-Install Python 3.12 with the Python launcher enabled. You can keep other Python versions installed. Open Command Prompt in this project folder. Confirm Python 3.12 is available with `py -3.12 --version`.
-
-If Python 3.12 is not installed, run this Windows command first, then close and reopen Command Prompt:
+Use Python 3.12. Check it with `py -3.12 --version`. If it is not installed, run:
 
 ```cmd
 winget install -e --id Python.Python.3.12
 ```
 
-Install the required packages once:
+Close and reopen Command Prompt after installation. Open the folder containing this README and run:
 
 ```cmd
 py -3.12 -m pip install -r requirements.txt
-```
-
-Run the project:
-
-```cmd
 py -3.12 run_project.py
 ```
 
-On the first run, the script automatically downloads the large data ZIP from Google Drive and extracts it into `data/downloaded`. You do not need to download or unzip it yourself. Later runs reuse the downloaded data but run CLIP again. If the original photos and weights are already present under `data`, the download is skipped.
+The script prints progress. Wait for `Finished`. No OpenAI account, API key, subscription, GPU, Anaconda or Spyder is needed. CLIP runs locally on the CPU. The full run can take several minutes or longer on a slower computer.
 
-The code prints brief progress, trains and tests the model, runs the training size experiment and saves all report figures in results. Wait for the final Finished message. The complete run can take several minutes or longer on a slow CPU. CLIP progress is printed during photo processing.
+Every run clears `results` and recreates its contents. Keep anything you want to preserve outside that folder.
 
-Use the commands above to select Python 3.12 explicitly. These package versions were tested with Python 3.12. Using Python 3.14 can cause slow source builds or installation failures. Python 3.12 installs the available ready made packages instead. No Anaconda, Spyder, VS Code or OpenAI account is required.
+## Automatic Google Drive download
 
-## Files
+Public data ZIP: https://drive.google.com/file/d/1cPY_y96jgCnCfI2M5qh7jm_fhUFLGi66/view?usp=sharing
 
-`run_project.py` runs training, evaluation and plotting in order.
+1. `run_project.py` calls `src/raw_clip.py`.
+2. That code reads the public ZIP link and expected SHA256 checksum from `data/download.json`.
+3. If source photos and CLIP weights are missing locally, `gdown` downloads the ZIP into `data/downloaded/sources.zip`. The code checks its checksum and extracts it under `data/downloaded`. No Google sign in is required for this public file.
+4. `raw_clip.py` opens the JPG photos in `data/downloaded/data/photos`. It matches filenames such as `prop10_007_kitchen.jpg` to property IDs such as `prop10`.
+5. ONNX Runtime loads the pretrained image encoder and text encoder from `data/downloaded/data/clip_weights`. The tokenizer converts the fixed written descriptions to tokens. CLIP processes all 1,827 photos for the final 150 homes, compares them with the descriptions, and builds the property photo summaries.
+6. New photo vectors and scores are saved under `results`. The rent model uses those newly computed values, not saved image features supplied in the repository.
 
-`src` contains the model, data loading and plotting code.
+The downloaded ZIP also includes the original Word collection documents and raw research downloads. Those preserve the sources; they are not model inputs read during training. The selected housing research values are already included in `data/Housing research.xlsx` as described below.
 
-`data` contains the prepared data needed to reproduce the results. The original listing workbook has 153 rows. The saved modeling IDs select the final 150 homes and their 1,827 interior photos.
+Later runs reuse the downloaded source files, but compute CLIP features again. If `data/photos` and `data/clip_weights` already exist, those folders are used instead. If Google Drive blocks the automatic download, download the public ZIP manually and extract it into the project folder so those two paths exist, then run the same command.
 
-`results` receives predictions, metrics, tuning records, the saved final model and figures. Every run first deletes all existing contents of results, then generates new outputs. Keep anything you want to preserve outside that folder. Input data files are not changed.
+## Data files and how they are imported
 
-Large raw materials are separate from the small prepared dataset. Supplementary raw data.zip contains the original photos, Word documents, CLIP model weights and research downloads. The run downloads this archive when the photos and model weights are missing, then processes the photographs with CLIP before training. Adding new properties still requires preparing matching listing features first.
+All paths are relative to the folder containing `run_project.py`.
 
-## Data files and locations
-
-All paths below are relative to the folder containing run_project.py. The run reads these listing and research files, then rebuilds the photo features from the original photographs and pretrained CLIP weights.
-
-| Location and file | Purpose | Required for the normal run |
-|---|---|---|
-| `data/rental_data.xlsx` | Original listing details and monthly asking rents. The Properties sheet contains property IDs, ZIP codes, bedrooms, bathrooms, area, heating, cooling, garage and listing links. | Yes |
-| `data/Housing research.xlsx` | ZIP research sheet contains HUD rent benchmarks, Zillow home values and rents, and geographic coordinates. The Sources sheet identifies the research sources. | Yes |
-| `data/Feature archive.xlsx` | Prepared features and the final 150 property IDs in their original training order. Photo and text scores supplies property IDs and text flags. Amenities and Equipment and Census supply prepared listing features. The saved photo values, Appearance, mean photo vector and inside photo vector are replaced in memory with newly computed CLIP features during the run. Assessments supports loading the historical feature table; not every archived feature is used by the final predictor. | Yes |
-| `data/clip/per_photo.npz` | Saved CLIP image vectors and phrase similarities for individual photographs. Historical photo vectors. Only reviewed photos absent from the raw archive retain these vectors in the historical room accuracy audit. Model photo features are rebuilt from source photos. | Yes, for figures |
-| `data/clip/prompt_vectors.npz` | Archived text comparison vectors and names; the run regenerates these from the text encoder. | Yes, for figures |
-| `data/clip/photo_manifest.csv` | Links photo IDs to reviewed room labels and original or labeled filenames. | Yes, for figures |
-| `data/clip/review_test_labels.csv` | The 684 reviewed test photo labels from 57 properties, plus the earlier local classifier predictions. Used to check CLIP room classification on the same photos. | Yes, for figures |
-| `data/counties.json` | Geographic county boundaries used to draw the listing map. | Yes, for the map |
-| `data/example_kitchen.jpeg` | The Property 10 kitchen photograph shown in the report. | Yes, for the example figure |
-
-The frozen photo files include some earlier properties outside the final 150. The loader uses the final IDs from Feature archive.xlsx, so those extra properties are not added to rent model training. Property IDs connect the listing rows with all saved features. ZIP codes connect listing rows with housing research. Keep both identifiers unchanged.
-
-## Supplementary source data
-
-The working project has these folders under data. The submission downloads them from the public ZIP link, or they can be extracted manually from Supplementary raw data.zip.
-
-| Folder or file | Purpose |
+| File | Contents and use |
 |---|---|
-| `data/photos/` | Original extracted listing photos. Filenames such as `prop100_001_kitchen.jpg` identify the property, photo number and reviewed room. Needed if processing the original images again. |
-| `data/raw_listing_documents/props1.docx` through `props11.docx` | Original Word batches containing copied listing text, screenshots and photographs. These document how the dataset was collected. |
-| `data/clip_weights/vision_model_quantized.onnx` | The saved pretrained CLIP image encoder. |
-| `data/clip_weights/text_model_quantized.onnx` | The saved pretrained CLIP text encoder. |
-| `data/clip_weights/tokenizer.json` | Converts written phrases into the numerical tokens used by the CLIP text encoder. |
-| `data/clip_weights/preprocessor_config.json` | Image preparation settings for the pretrained encoder. |
-| `data/external_research/HUD2026.xlsx` | Downloaded HUD source rent benchmarks. |
-| `data/external_research/ZHVI.csv` | Downloaded Zillow home value data. |
-| `data/external_research/ZORI.csv` | Downloaded Zillow rent index data. |
-| `data/external_research/GeoNames_US.zip` | Downloaded postal coordinate data. |
+| `data/rental_data.xlsx` | Original listing workbook. `pandas.read_excel` reads the Properties sheet containing IDs, rent, ZIP, bedrooms, bathrooms, living area, heating, cooling and garage. |
+| `data/Housing research.xlsx` | Prepared HUD rent benchmarks, Zillow ZHVI home values, Zillow ZORI rents and GeoNames coordinates. `pandas.read_excel` reads ZIP research, and `workbook_data.py` joins its rows to listings by ZIP code. The bedroom count selects the HUD benchmark. Sources identifies the source websites. Raw research CSVs in the Drive ZIP are not automatically refreshed or parsed again. |
+| `data/listing_text.csv` | The final 150 property IDs in evaluation order, with five description flags. Read with `pandas.read_csv` and joined by property ID. This selects the modeling cohort from the original workbook. |
+| `data/amenities.csv` | The 38 prepared description keyword flags. Read with `pandas.read_csv` and matched by property ID. |
+| `data/equipment.csv` | The 17 prepared listing equipment and amenity flags used by the final model. Read with `pandas.read_csv` and matched by property ID. |
+| `data/clip/room_labels.csv` | ChatGPT reviewed room labels for all 1,827 photos from the final 150 homes. Used only to check room classification, not to train CLIP or predict rent. |
+| `data/counties.json` | County boundaries for the listing location map. |
+| `data/example_kitchen.jpeg` | The Property 10 kitchen image displayed in the report. |
+| `data/download.json` | Public Google Drive ZIP link and checksum. |
 
-The run uses the selected research values from the workbook and rebuilds the photo features. Raw research downloads and Word documents are included for provenance. New listings need the same photo and listing features prepared before prediction or retraining; adding a spreadsheet row alone is not enough.
+The modeling dataset has 150 homes and 1,827 photos. The original listing workbook has 153 rows; `listing_text.csv` selects the final cohort. The text and amenity flags were prepared from the collected listing text. They are needed inputs, not outputs of an old model. Adding a new spreadsheet row alone is not enough to add a new home: the matching prepared flags and photos are also needed.
 
-## Method and results
+## Model and evaluation
 
-The model uses five folds repeated with random seeds 42, 127, 309, 2027 and 731. Each fold uses 120 training homes and 30 test homes. Three inner folds choose eight configurations using only the training homes. The selected models can use different ridge penalties, starting rents and description weights. Predictions are converted to dollars before averaging.
+The image and text encoders use frozen pretrained CLIP ViT-B/32 weights. Each photo produces 512 numbers. Room scores weight the interior summaries and the relevant appearance comparisons. All photo vectors, text comparison vectors and property photo summaries are rebuilt during each run.
 
-The final model achieved MAE $327.72 per month, RMSE $419.42 and R2 0.687. The square footage benchmark achieved MAE $434.41, RMSE $558.35 and R2 0.446. Results describe the selected dataset after extensive experimentation. See the methods notes for selection history and limitations.
+The kernel compares homes using listing characteristics, housing research, location, photo summaries and description flags. Inner validation compares 24 combinations of starting rent, ridge penalty, adjustment type and description weight. The best eight predict separately, and their dollar estimates are averaged.
 
-The training size experiment keeps the same test homes at each size. Each smaller size uses ten random training subsets per fold. The one home example uses fixed settings because it cannot use inner validation.
+Rent evaluation uses five folds repeated with seeds 42, 127, 309, 2027 and 731. Each fold trains on 120 homes and tests on 30. Three inner folds select settings using only the training homes. A square footage linear regression is evaluated on the same splits. The training size experiment retains the same test homes while reducing training data, with ten subsets per smaller size. The one home example uses fixed settings because inner validation is not possible.
 
-## Main outputs
+The established rent results are approximately $328 monthly MAE, $419 RMSE and R2 0.687. The square footage benchmark has approximately $434 MAE. Rebuilding image features can produce small numerical differences. The output files always report the measured results of the current run. Results describe a selected dataset after extensive experimentation.
 
-`predictions.csv` contains property IDs, actual rents and predictions for each fold and repeat.
+Room classification is checked on all 1,827 available photos from the 150 modeling homes. This is agreement with ChatGPT reviewed labels, not independent expert verification. CLIP was not trained or tuned on those labels. The full check matched 1,646 of 1,827 labels (90.1%). The confusion matrix and metrics are regenerated from the photos.
 
-`individual_predictions.csv` contains the eight separate model estimates and settings.
+## Code
 
-`repeat_metrics.csv` and `summary_metrics.csv` contain MAE, RMSE and R2.
+| File | Purpose |
+|---|---|
+| `run_project.py` | Executes downloading, photo processing, model evaluation, the training size experiment and figures. |
+| `src/raw_clip.py` | Downloads sources and computes CLIP features. |
+| `src/clip_encoder.py` | Image preparation, text tokens and pretrained weight checks. |
+| `src/workbook_data.py` | Loads and joins listing details, research and new photo features. |
+| `src/model.py` | Builds the final kernels, fits ridge models and scores candidate settings. |
+| `src/final_pipeline.py` | Cross validation, model saving and training size experiment. |
+| `src/equipment_model.py` | Predicts from a saved final ensemble and compatible prepared inputs. |
+| `src/report_figures.py` | Produces the report figures. Other figure scripts handle dataset charts and CLIP results. |
 
-`tuning.csv` and `full_fit_settings.csv` contain candidate errors and the selected final settings.
+## Outputs in results
 
-`equipment.joblib` stores the final trained model and its reference data.
+| File or folder | Contents |
+|---|---|
+| `predictions.csv` | Actual rent and final/baseline predictions by property, fold and repeat. |
+| `individual_predictions.csv` | Eight separate rent estimates and selected settings. |
+| `repeat_metrics.csv`, `summary_metrics.csv` | MAE, RMSE and R2. |
+| `tuning.csv`, `full_fit_settings.csv`, `alpha_matched_settings.csv` | Validation errors and settings. |
+| `equipment.joblib` | Trained final ensemble and reference data. |
+| `learning_curve_predictions.csv`, `learning_curve_repeat_mae.csv` | Training size results. |
+| `rebuilt_photo_features.npz` | Newly computed photo summaries used by the rent model. |
+| `clip/` | Newly computed photo vectors, text comparison vectors and reference room labels. |
+| `clip_processing.json` | Number of photos processed and encoder details. |
+| `figures/`, `figure_inventory.csv` | Report plots, diagrams, the source kitchen image and room classification metrics. |
 
-`learning_curve_predictions.csv` and `learning_curve_repeat_mae.csv` contain the training size experiment.
+## Sources
 
-`figures` contains every report figure, including the source kitchen photo, diagrams and extra diagnostics. `figure_inventory.csv` lists the images.
-
-## Data sources
-
-Zillow listings: https://www.zillow.com/
-
-HUD rent benchmarks: https://www.huduser.gov/portal/datasets/fmr/smallarea/index.html
-
-Zillow housing research: https://www.zillow.com/research/data/
-
-GeoNames coordinates: https://download.geonames.org/export/zip/
-
-CLIP checkpoint: https://huggingface.co/Xenova/clip-vit-base-patch32/tree/6b7c523703ae26e39be4b03774966f8571c7f523
-
-The research workbook includes source links. Room labels were assigned using ChatGPT and were not independently verified by experts.
-
-
-
-## Download and CLIP processing
-
-The public ZIP link is stored in `data/download.json`. Public data archive: https://drive.google.com/file/d/1cPY_y96jgCnCfI2M5qh7jm_fhUFLGi66/view?usp=sharing The checksum identifies the original archive. No Google or OpenAI sign in is needed for a public download. If Drive blocks automated downloads or reaches its quota, download the ZIP in a browser and extract it into this project folder so `data/photos` and `data/clip_weights` exist, then run the same command again.
-
-`py -3.12 run_project.py` clears results, downloads missing sources, processes the photos with the frozen pretrained CLIP image and text encoders on the CPU, rebuilds the property photo summaries, trains and cross validates the rent model, and creates the figures. CLIP is used for inference; it is not trained again. No GPU or OpenAI subscription is required.
-
-Automatic downloads are kept in `data/downloaded`. Existing `data/photos` and `data/clip_weights` are used when available. The archive is downloaded once; CLIP photo features are rebuilt on every run. Original Excel files and archived feature files are not overwritten.
-
-`results/rebuilt_photo_features.npz` contains the newly computed property vectors and scores actually used for rent prediction. `results/clip` contains the photo and prompt vectors used for the figures. `results/clip_processing.json` records the processing counts. Some historical reviewed photos are no longer in the raw archive; their saved vectors are retained only for the historical room accuracy audit. All photos used by the final 150 home rent model are processed again.
-
+Zillow listings: https://www.zillow.com/  
+HUD: https://www.huduser.gov/portal/datasets/fmr/smallarea/index.html  
+Zillow Research: https://www.zillow.com/research/data/  
+GeoNames: https://download.geonames.org/export/zip/  
+CLIP weights: https://huggingface.co/Xenova/clip-vit-base-patch32/tree/6b7c523703ae26e39be4b03774966f8571c7f523  
 Download helper: https://github.com/wkentaro/gdown
-
-The historical archived feature run gave MAE $327.72. Local verification rebuilding features from the supplied raw photos gave MAE $327.83, which also rounds to $328. Small differences can occur when regenerating quantized image features or using revised source images. Outputs always report the newly measured results.
