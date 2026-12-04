@@ -1,0 +1,25 @@
+configuration,inner_MAE,selected
+Equipment :: extended | Photo cues | flat | 2.0 | log | text 0.25,327.31941265155876,True
+Equipment :: extended | Photo cues | flat | 2.0 | log | text 1.0,338.3262524365474,False
+Equipment :: extended | Photo cues | flat | 2.0 | dollars | text 0.25,342.3206329012481,False
+Equipment :: extended | Photo cues | flat | 2.0 | dollars | text 1.0,357.85671713433305,False
+Equipment :: extended | Photo cues | flat | 8.0 | log | text 0.25,318.5021617271714,True
+Equipment :: extended | Photo cues | flat | 8.0 | log | text 1.0,317.29673138312677,True
+Equipment :: extended | Photo cues | flat | 8.0 | dollars | text 0.25,331.0587446278439,False
+Equipment :: extended | Photo cues | flat | 8.0 | dollars | text 1.0,330.5656253423575,False
+Equipment :: extended | Photo cues | flat | 24.0 | log | text 0.25,329.97508749462696,True
+Equipment :: extended | Photo cues | flat | 24.0 | log | text 1.0,323.55394775888396,True
+Equipment :: extended | Photo cues | flat | 24.0 | dollars | text 0.25,340.2597744580909,False
+Equipment :: extended | Photo cues | flat | 24.0 | dollars | text 1.0,331.99762231204903,False
+Equipment :: extended | Photo cues | size | 2.0 | log | text 0.25,324.8911202228452,True
+Equipment :: extended | Photo cues | size | 2.0 | log | text 1.0,336.1688326658871,False
+Equipment :: extended | Photo cues | size | 2.0 | dollars | text 0.25,340.90991671618644,False
+Equipment :: extended | Photo cues | size | 2.0 | dollars | text 1.0,363.2934019549372,False
+Equipment :: extended | Photo cues | size | 8.0 | log | text 0.25,319.5299046091712,True
+Equipment :: extended | Photo cues | size | 8.0 | log | text 1.0,318.7770578950089,True
+Equipment :: extended | Photo cues | size | 8.0 | dollars | text 0.25,336.6793616601833,False
+Equipment :: extended | Photo cues | size | 8.0 | dollars | text 1.0,343.1976219201171,False
+Equipment :: extended | Photo cues | size | 24.0 | log | text 0.25,335.7120682826893,False
+Equipment :: extended | Photo cues | size | 24.0 | log | text 1.0,330.5798860082849,False
+Equipment :: extended | Photo cues | size | 24.0 | dollars | text 0.25,354.1001424861224,False
+Equipment :: extended | Photo cues | size | 24.0 | dollars | text 1.0,352.7294742486074,False

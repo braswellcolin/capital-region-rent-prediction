@@ -1,0 +1,10 @@
+{
+  "photos": 684,
+  "properties": 57,
+  "correct": 620,
+  "accuracy": 0.9064327485380117,
+  "trained_classifier_correct": 638,
+  "trained_classifier_accuracy": 0.9327485380116959,
+  "macro_f1": 0.8918782100911843,
+  "method": "Argmax of the nine archived fixed CLIP room prompts, collapsed to four reviewed classes"
+}

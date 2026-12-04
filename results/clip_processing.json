@@ -1,0 +1,8 @@
+{
+  "processed_photos": 1853,
+  "modeling_photos": 1827,
+  "modeling_homes": 150,
+  "historical_audit_photos_from_cache": 47,
+  "encoder": "frozen CLIP ViT-B/32 quantized ONNX",
+  "device": "CPU"
+}
